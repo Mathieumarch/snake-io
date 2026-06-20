@@ -1,0 +1,80 @@
+# .cursorrules — snake-io
+# Ces règles s'appliquent à chaque génération ou modification de code dans ce projet.
+
+## Principes fondamentaux (non négociables)
+
+### SRP — Single Responsibility Principle
+- Chaque fichier = une seule responsabilité clairement nommée dans son JSDoc @module.
+- `GameEngine` : physique et état du jeu uniquement. Zéro appel réseau, zéro appel canvas.
+- `Renderer`   : rendu canvas uniquement. Zéro logique physique, zéro appel réseau.
+- `NetworkManager` : WebSocket uniquement. Zéro logique physique, zéro rendu.
+- Si une fonction dépasse 30 lignes, questionner si elle fait trop de choses.
+
+### DRY — Don't Repeat Yourself
+- Toute constante partagée client/serveur va dans `/shared/constants.js`.
+- Toute définition de type JSDoc partagée va dans `/shared/types.js`.
+- Les noms d'événements WebSocket vivent uniquement dans `/shared/events.js`.
+- Interdiction de dupliquer une constante ou un type entre client et serveur.
+
+### KISS — Keep It Simple, Stupid
+- Préférer la fonction pure à la classe quand l'état n'est pas nécessaire.
+- Pas d'abstraction prématurée : coder pour le cas présent, pas pour un cas hypothétique futur.
+- Pas de framework si Vanilla JS suffit.
+- Favoriser la lisibilité sur la concision (noms explicites > noms courts).
+
+## Conventions de code
+
+### Style
+- ESLint + Prettier font autorité. Ne jamais désactiver une règle sans justification en commentaire.
+- Indentation : 2 espaces. Guillemets simples. Point-virgule obligatoire.
+- Nommage : camelCase pour variables/fonctions, PascalCase pour classes, SCREAMING_SNAKE pour constantes.
+
+### Modules
+- `import`/`export` ES Modules natifs partout (pas de CommonJS `require`).
+- Pas d'import circulaire. L'ordre d'import autorisé : shared → server|client → tests.
+- Un seul export default par fichier (la classe ou la fonction principale du module).
+
+### JSDoc
+- Chaque fichier commence par `@module` + `@description`.
+- Chaque fonction publique documente `@param` et `@returns`.
+- Chaque type complexe est défini dans `/shared/types.js` avec `@typedef`.
+
+### Tests
+- Un fichier de test par module (`GameEngine.test.js`, etc.).
+- Tester le comportement observable, pas l'implémentation interne.
+- Pas de `console.log` dans les tests.
+
+### Sécurité réseau
+- Le serveur ne fait jamais confiance aux données client : valider toute entrée dans `GameServer.js`.
+- Ne jamais exposer l'état interne complet d'un joueur aux autres clients.
+
+## Architecture — rappel des frontières
+
+```
+/shared     ← lu par client ET serveur. Zéro dépendance externe.
+  constants.js  — tailles, vitesses, timings
+  types.js      — @typedef JSDoc uniquement
+  events.js     — noms des événements WebSocket (enum-like)
+
+/client
+  engine/GameEngine.js   — physique locale + état local du jeu
+  renderer/Renderer.js   — dessin canvas
+  network/NetworkManager.js — connexion WS + dispatch des messages
+
+/server
+  index.js        — point d'entrée, bootstrap uniquement
+  GameServer.js   — gestion des connexions WS + validation entrées
+  Room.js         — état d'une salle de jeu
+  GameLoop.js     — boucle serveur (setInterval / tick)
+
+/tests
+  *.test.js — Jest, un fichier par module testé
+```
+
+## Ce qui est INTERDIT
+
+- `any` implicite (toujours annoter les types JSDoc).
+- Logique métier dans `index.js` (client ou serveur).
+- État global mutable en dehors des modules qui en ont la responsabilité.
+- `console.log` en production (utiliser un logger configurable).
+- Commits sans avoir fait tourner `npm run lint` et `npm test`.

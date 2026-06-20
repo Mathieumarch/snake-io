@@ -1,0 +1,29 @@
+# render.yaml — Configuration Render.com (Infrastructure as Code)
+# Doc : https://render.com/docs/infrastructure-as-code
+#
+# Déploiement :
+#   1. Pousser ce fichier sur la branche main
+#   2. Sur render.com → New → Blueprint → connecter le repo
+#   3. Render détecte ce fichier et crée le service automatiquement
+#
+# Variable d'environnement à copier ensuite dans GitHub Actions :
+#   VITE_WS_URL = wss://<nom-du-service>.onrender.com/ws
+#   (visible dans Dashboard → snake-io-server → Settings → URL)
+
+services:
+  - type: web
+    name: snake-io-server
+    runtime: node
+    region: frankfurt         # choisir la région la plus proche de tes utilisateurs
+    plan: free                # plan gratuit — cold start ~30s après inactivité
+
+    buildCommand: npm ci && npm run build
+    startCommand: npm start   # → node server/index.js
+
+    healthCheckPath: /health  # endpoint HTTP ajouté dans server/index.js
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
