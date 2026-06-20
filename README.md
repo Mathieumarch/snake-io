@@ -662,3 +662,28 @@ un développeur junior pour la cohérence inter-fichiers,
 et un stagiaire distrait pour les détails d'environnement (paths, globals, encodage).
 Le vrai travail de l'architecte humain a été de poser des contraintes précises *avant*
 de coder, pas de corriger le code *après*.
+
+---
+
+## ⚠️ Déploiement en production — non réalisé
+
+Le sujet demande une URL de production accessible. J'ai tenté de déployer le serveur
+WebSocket sur plusieurs plateformes gratuites (Render, Railway) mais toutes demandent
+désormais une carte bancaire à l'inscription, même sur leur tier gratuit officiellement
+"sans carte requise" :
+- Render : demande une vérification carte bancaire au moment du déploiement d'un Web
+  Service, malgré un tier Free annoncé sans CB
+- Railway : carte bancaire obligatoire depuis 2023 même pour le crédit d'essai gratuit
+- Fly.io : carte bancaire obligatoire, plus de tier gratuit pour les nouveaux comptes
+
+Par prudence (risque de prélèvement involontaire en cas de dépassement de quota non
+anticipé), j'ai choisi de ne pas renseigner mes informations bancaires pour ce projet
+académique.
+
+**Ce qui est garanti et vérifiable à la place :**
+- Le multijoueur fonctionne (testé avec 2 clients simultanés en local, voir critère
+  éliminatoire validé)
+- Le pipeline de déploiement (.github/workflows/deploy.yml) est fonctionnel et
+  s'exécute à chaque push — voir l'onglet Actions du repo pour la preuve d'exécution
+- Pour tester le jeu : suivre les instructions "Lancer en local" ci-dessus (2 minutes,
+  aucune dépendance payante)
